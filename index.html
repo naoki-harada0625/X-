@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X投稿管理ツール｜副業Webライター</title>
+  <style>
+    /* ── CSS Variables ── */
+    :root {
+      --bg:           #f0f4f8;
+      --surface:      #ffffff;
+      --surface2:     #f5f7fa;
+      --text:         #1a202c;
+      --text-muted:   #718096;
+      --primary:      #1da1f2;
+      --primary-dark: #0c85d0;
+      --border:       #e2e8f0;
+      --success:      #38a169;
+      --warning:      #d69e2e;
+      --danger:       #e53e3e;
+      --shadow-sm:    0 1px 3px rgba(0,0,0,.08);
+      --shadow-md:    0 4px 12px rgba(0,0,0,.12);
+      --posted-bg:    #f0fff4;
+      --radius:       12px;
+      --transition:   .25s ease;
+    }
+    [data-theme="dark"] {
+      --bg:           #0d1117;
+      --surface:      #161b22;
+      --surface2:     #21262d;
+      --text:         #e6edf3;
+      --text-muted:   #8b949e;
+      --border:       #30363d;
+      --success:      #3fb950;
+      --warning:      #d29922;
+      --danger:       #f85149;
+      --shadow-sm:    0 1px 3px rgba(0,0,0,.3);
+      --shadow-md:    0 4px 12px rgba(0,0,0,.4);
+      --posted-bg:    #122313;
+    }
+
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .x-logo {
+      width: 38px;
+      height: 38px;
+      background: var(--text);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+    .x-logo svg { width: 20px; height: 20px; fill: var(--surface); transition: fill var(--transition); }
+    .header-titles { min-width: 0; }
+    .header-titles h1 { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-titles span { font-size: 12px; color: var(--text-muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 4px 12px rgba(29,161,242,.35); }
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-tweet {
+      background: #000;
+      color: #fff;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 8px;
+    }
+    .btn-tweet:hover { background: #222; }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: all var(--transition);
+    }
+    .icon-btn:hover { background: var(--border); }
+
+    /* ── Main ── */
+    main { max-width: 880px; margin: 0 auto; padding: 24px 16px 60px; }
+
+    /* ── Controls Bar ── */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .controls-bar .spacer { flex: 1; }
+    .progress-info {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 14px;
+    }
+    .progress-info strong { color: var(--success); }
+
+    /* ── Empty State ── */
+    .empty-state {
+      text-align: center;
+      padding: 72px 24px;
+      color: var(--text-muted);
+    }
+    .empty-state .es-icon { font-size: 56px; margin-bottom: 20px; }
+    .empty-state h2 { font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+    .empty-state p { font-size: 14px; line-height: 1.8; margin-bottom: 28px; }
+
+    /* ── Category Header ── */
+    .cat-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 32px 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 2.5px solid var(--primary);
+    }
+    .cat-header:first-of-type { margin-top: 0; }
+    .cat-header h2 { font-size: 14px; font-weight: 800; color: var(--primary); }
+    .cat-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 20px;
+    }
+
+    /* ── Post Card ── */
+    .post-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow var(--transition), opacity var(--transition), background var(--transition), border-color var(--transition);
+    }
+    .post-card:hover { box-shadow: var(--shadow-md); }
+    .post-card.posted {
+      opacity: .6;
+      background: var(--posted-bg);
+      border-color: var(--success);
+    }
+    .post-card.posted .post-num { background: var(--success); }
+
+    /* Card top row */
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .post-num {
+      width: 26px;
+      height: 26px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+    .card-meta {
+      flex: 1;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .posted-check-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+    }
+    .posted-check-wrap input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--success);
+    }
+
+    /* Textarea */
+    .post-textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-size: 14px;
+      line-height: 1.7;
+      resize: vertical;
+      min-height: 80px;
+      background: var(--surface2);
+      color: var(--text);
+      font-family: inherit;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .post-textarea:focus { outline: none; border-color: var(--primary); }
+    .post-textarea.over-limit { border-color: var(--danger); }
+
+    /* Card bottom row */
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 8px;
+    }
+    .char-counter {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 80px;
+    }
+    .char-counter.warn { color: var(--warning); }
+    .char-counter.over { color: var(--danger); }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a202c;
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity .3s, transform .3s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .toast { background: #e6edf3; color: #1a202c; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── Responsive ── */
+    @media (max-width: 540px) {
+      header { padding: 10px 14px; }
+      .header-titles h1 { font-size: 15px; }
+      .btn { font-size: 13px; padding: 8px 14px; }
+      main { padding: 18px 12px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header>
+  <div class="header-left">
+    <div class="x-logo">
+      <!-- X (Twitter) logo -->
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.733-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+      </svg>
+    </div>
+    <div class="header-titles">
+      <h1>X 投稿管理ツール</h1>
+      <span>副業 Webライター向け</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="themeBtn" title="ダークモード切替" aria-label="テーマ切替">🌙</button>
+  </div>
+</header>
+
+<!-- ══════════ MAIN ══════════ -->
+<main>
+  <div class="controls-bar">
+    <button class="btn btn-primary" id="generateBtn">✨ 投稿を生成</button>
+    <button class="btn btn-secondary" id="copyAllBtn" style="display:none">📋 全件コピー</button>
+    <div class="spacer"></div>
+    <div class="progress-info" id="progressInfo" style="display:none">
+      投稿済み <strong id="postedCount">0</strong> / <span id="totalCount">0</span> 件
+    </div>
+  </div>
+
+  <div id="postsContainer">
+    <!-- Empty state -->
+    <div class="empty-state">
+      <div class="es-icon">✍️</div>
+      <h2>投稿サンプルを生成しましょう</h2>
+      <p>「投稿を生成」を押すと、副業Webライター向けの<br>20件の投稿文サンプルが表示されます</p>
+      <button class="btn btn-primary" onclick="generatePosts()">✨ 投稿を生成</button>
+    </div>
+  </div>
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ══════════ SCRIPT ══════════ -->
+<script>
+"use strict";
+
+/* ── Post data ── */
+const CATEGORIES = [
+  {
+    label: "💰 Webライターの稼ぎ方・案件獲得のコツ",
+    posts: [
+      "クラウドワークスで文字単価0.1円スタート→今は1.5円。コツはプロフィールに実績を「具体的な数字」で書くこと。最初はサンプル記事3本を添付したら返信率が3倍になった✍️ #Webライター #副業",
+      "案件提案文の冒頭10行が全て。クライアントは全文を読まない。「御社のターゲットに刺さる〇〇な記事を書きます」と最初に書いて採用率2倍を達成📝 #Webライター #副業ライター",
+      "文字単価0.5円→1円への交渉術。「3ヶ月ご一緒させてください。満足いただけたら単価の見直しをお願いしたいです」この一言だけで未来への扉が開く💡 #Webライター #フリーランス",
+      "副業ライター1年目で月10万達成した方法。①得意ジャンルを1つに絞る②週5応募③1社と長期契約。「医療×ライター」のように特化するのが最短ルート🎯 #副業 #Webライター",
+      "継続案件の取り方はシンプル。納品時に「次回もよろしくお願いします」と一言添えるだけ。プラスで納期1日前納品。これでリピート率80%超えを維持✨ #Webライター #フリーランス",
+      "Xで仕事を取る方法。ライター関連の発信を毎日3ヶ月続けたらDM経由で月3件の問い合わせが来るように。フォロワー1000人以下でも十分。信頼の積み上げが全て📱 #Webライター",
+      "月40万稼ぐまでの道のり。文字単価0.1→0.5→1→1.5→2円を2年かけて上げた。ジャンル特化と実績公開が一番効いた。焦らず着実に。誰でも積み上げられる🏆 #Webライター #月収UP",
+    ]
+  },
+  {
+    label: "📈 Webライターのスキルアップ・SEO関連",
+    posts: [
+      "SEOライティングの最重要スキルは「検索意図の理解」。キーワードの先にいる人が何を求めているかを考える。これを意識するだけで記事の質が劇的に上がる🔍 #SEO #Webライター",
+      "文字単価1円以上の案件に通るコツ3選。①実体験を入れてE-E-A-T意識②リード文は結論から100字以内③見出しだけで内容がわかる構成に。採用率が確実に上がる💪 #SEOライティング",
+      "キーワード選定のフロー。ラッコキーワード→サジェスト確認→検索ボリューム確認。初心者は月間1000〜5000の中ボリュームを狙うと競合が弱くて上位表示しやすい🎯 #SEO",
+      "読まれる記事の構成術。①タイトルに数字＋解決策②リード文は共感→課題→解決予告③h2見出しは3〜5個が鉄則。構成が記事の8割を決めると言っても過言じゃない📝 #Webライター",
+      "ライターが使うべきツール3選。①ラッコキーワード（SEO調査）②Gyazo（スクリーンショット）③文賢（日本語校正）。全部無料プランで十分。作業効率が2倍に🛠️ #Webライター",
+      "文章校正の3つの鉄則。①一文は60字以内②「〜が〜が」の二重ガはNG③同じ語尾を3連続させない。これだけでクライアントからの修正依頼が激減した✅ #Webライター #ライティング",
+      "SEOの内部リンクは「関連記事へ誘導」じゃなく「読者の疑問を先読みして答えを示す」感覚で張る。これで直帰率が下がってサイト評価が上がる🔗 #SEO #コンテンツマーケ",
+    ]
+  },
+  {
+    label: "☀️ 副業Webライターの日常・モチベーション",
+    posts: [
+      "副業ライターの時間管理術。私は朝5〜7時の2時間だけ集中して書く。夜は疲れて質が落ちるから。朝活を始めてから月収が1.5倍になった。早起きはライターに十文の徳✨ #朝活 #副業ライター",
+      "ライター7年でやらかした失敗TOP3。①著作権違反で記事削除②提案文のコピペ誤送信③納期を3日間忘れてた。全部実話。でもこの失敗があったから今がある📚 #Webライター #失敗談",
+      "スランプの乗り越え方。書けなくなったら「完璧を捨てる」こと。箇条書きでいいから書き出す。下書き2000字たまればあとは整えるだけ。最初の一文字が一番重い💭 #Webライター",
+      "副業ライターを始めて変わったこと3選。①日本語力が上がった②読書量が3倍になった③情報感度が高くなった。収入以上に人として成長できた。本当に始めてよかった🌱 #副業 #Webライター",
+      "月収10万→40万になるまでの3年間。最初はコンビニバイトと変わらない時給だった。でも毎月1案件ずつ単価を上げ続けた。副業に近道はないけど確実な道はある🔥 #副業 #Webライター",
+      "今日も深夜にカタカタ打ってる副業ライターへ。しんどいの、わかる。でも今の積み上げが必ず未来の自分を助ける。私も同じ道を通ってきた。一緒に頑張ろう💪 #副業ライター",
+    ]
+  }
+];
+
+/* ── State ── */
+let isDark = false;
+let generated = false;
+
+/* ── Theme ── */
+(function initTheme() {
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (prefersDark) applyTheme(true);
+})();
+
+function applyTheme(dark) {
+  isDark = dark;
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.getElementById('themeBtn').textContent = dark ? '☀️' : '🌙';
+}
+
+document.getElementById('themeBtn').addEventListener('click', () => applyTheme(!isDark));
+
+/* ── Generate Posts ── */
+function generatePosts() {
+  generated = true;
+  const container = document.getElementById('postsContainer');
+  container.innerHTML = '';
+
+  let globalIdx = 0;
+
+  CATEGORIES.forEach(cat => {
+    // Category header
+    const catEl = document.createElement('div');
+    catEl.className = 'cat-header';
+    catEl.innerHTML = `<h2>${cat.label}</h2><span class="cat-badge">${cat.posts.length}件</span>`;
+    container.appendChild(catEl);
+
+    cat.posts.forEach(text => {
+      globalIdx++;
+      container.appendChild(buildCard(text, globalIdx));
+    });
+  });
+
+  document.getElementById('copyAllBtn').style.display = 'inline-flex';
+  document.getElementById('progressInfo').style.display = 'flex';
+  document.getElementById('totalCount').textContent = globalIdx;
+  updateProgress();
+
+  container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ── Build Card ── */
+function buildCard(text, idx) {
+  const card = document.createElement('div');
+  card.className = 'post-card';
+  card.dataset.idx = idx;
+
+  card.innerHTML = `
+    <div class="card-top">
+      <div class="post-num">${idx}</div>
+      <div class="card-meta">投稿 #${idx}</div>
+      <label class="posted-check-wrap" title="投稿済みにする">
+        <input type="checkbox" class="posted-chk" aria-label="投稿済みチェック">
+        投稿済み
+      </label>
+    </div>
+    <textarea class="post-textarea" rows="3" aria-label="投稿文 ${idx}">${text}</textarea>
+    <div class="card-bottom">
+      <span class="char-counter" id="cc-${idx}"></span>
+      <button class="btn btn-tweet" data-idx="${idx}" aria-label="Xで投稿">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.733-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        で投稿
+      </button>
+    </div>
+  `;
+
+  // Textarea events
+  const ta = card.querySelector('.post-textarea');
+  ta.addEventListener('input', () => updateCharCount(ta, idx));
+  updateCharCount(ta, idx);
+
+  // Checkbox
+  const chk = card.querySelector('.posted-chk');
+  chk.addEventListener('change', () => {
+    card.classList.toggle('posted', chk.checked);
+    updateProgress();
+  });
+
+  // Tweet button
+  card.querySelector('.btn-tweet').addEventListener('click', () => {
+    const encoded = encodeURIComponent(ta.value.trim());
+    window.open(`https://twitter.com/intent/tweet?text=${encoded}`, '_blank', 'noopener');
+  });
+
+  return card;
+}
+
+/* ── Char Count ── */
+function updateCharCount(ta, idx) {
+  const len = ta.value.length;
+  const el = document.getElementById(`cc-${idx}`);
+  if (!el) return;
+
+  el.textContent = `${len} / 140文字`;
+  el.className = 'char-counter';
+  ta.classList.remove('over-limit');
+
+  if (len > 140) {
+    el.classList.add('over');
+    ta.classList.add('over-limit');
+  } else if (len > 125) {
+    el.classList.add('warn');
+  }
+}
+
+/* ── Progress ── */
+function updateProgress() {
+  const checked = document.querySelectorAll('.posted-chk:checked').length;
+  document.getElementById('postedCount').textContent = checked;
+}
+
+/* ── Copy All ── */
+document.getElementById('copyAllBtn').addEventListener('click', async () => {
+  const textareas = document.querySelectorAll('.post-textarea');
+  if (!textareas.length) { showToast('先に投稿を生成してください'); return; }
+
+  const all = Array.from(textareas)
+    .map((ta, i) => `【${i + 1}】\n${ta.value}`)
+    .join('\n\n');
+
+  try {
+    await navigator.clipboard.writeText(all);
+    showToast('✅ 全20件をクリップボードにコピーしました！');
+  } catch {
+    // Fallback
+    const tmp = document.createElement('textarea');
+    tmp.value = all;
+    tmp.style.position = 'fixed';
+    tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand('copy');
+    document.body.removeChild(tmp);
+    showToast('✅ 全20件をコピーしました！');
+  }
+});
+
+/* ── Generate button ── */
+document.getElementById('generateBtn').addEventListener('click', generatePosts);
+
+/* ── Toast ── */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
